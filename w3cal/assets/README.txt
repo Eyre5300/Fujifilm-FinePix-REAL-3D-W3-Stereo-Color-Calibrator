@@ -1,9 +1,10 @@
-FinePix REAL 3D W3 官方 1.21 固件底包
-文件：FPUPDATE.DAT
-大小：23725128 字节
-SHA256：5cdaa70342e5a16fbcf5c0838dcf0ca98020210470ad343412908c0ec333a4a4
+Fujifilm FinePix REAL 3D W3 - official firmware 1.21 base
 
-程序自动读取此文件，无需用户另外下载或选择。
-该文件保持原始字节，生成专用固件时只在内存中修改副本。
-不包含任何用户的照片、校准参数或 RAW 补丁。
-原厂固件版权归原权利人，不适用工具源码的 MIT 许可。
+File: FPUPDATE.DAT
+Size: 23,725,128 bytes
+SHA256: 5cdaa70342e5a16fbcf5c0838dcf0ca98020210470ad343412908c0ec333a4a4
+
+The application loads this file automatically. No separate firmware download or selection is required.
+The original bytes are preserved; generation modifies a copy in memory.
+This base contains no user's photographs, calibration profiles or RAW-export patches.
+Original camera firmware copyright remains with its respective holder. The tool's MIT source license does not cover this firmware.
