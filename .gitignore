@@ -1,0 +1,30 @@
+# Local environments and generated builds
+.venv/
+venv/
+.deps/
+__pycache__/
+*.py[cod]
+build/
+dist*/
+*.spec
+.pytest_cache/
+.env
+.env.*
+# Personal photographs, calibration projects, and generated firmware
+test-output/
+incoming-camera/
+output/
+*.MPO
+*.mpo
+*.RAF
+*.raf
+*.raw
+*.lut
+*.DAT
+*.dat
+!w3cal/assets/FPUPDATE.DAT
+# Local editors and OS metadata
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store

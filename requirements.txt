@@ -1,0 +1,5 @@
+numpy>=2.2,<3
+Pillow>=11,<14
+opencv-python-headless>=4.10,<6
+unicorn==2.1.4
+pyinstaller>=6.10,<7
