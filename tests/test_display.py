@@ -1,5 +1,5 @@
 """User-visible regressions: true split colours and an always reachable action."""
-import sys,time,unittest
+import sys,time,unittest,itertools,re
 import numpy as np
 from w3cal.comparison import measured_comparison,draw_canvas,hex_colour
 from w3cal.photos import NAMES
@@ -25,16 +25,16 @@ class LayoutTests(unittest.TestCase):
         patches=[dict(index=i+1,name=NAMES[i],accepted=i<21,before=[[80,95,110],[100,115,130]],after=[[80,95,110],[81,95,111]]) for i in range(24)]
         shot=shots()[0]
         val=dict(file=shot['name'],radius=.24,valid_patches=list(range(1,22)),before=dict(chroma_rmse=.05,brightness_ev_rmse=.2),after=dict(chroma_rmse=.01,brightness_ev_rmse=.03))
-        for scale in (1,1.25,1.5,2):
-            a=App(ui_scale=scale)
+        for scale,language in itertools.product((1,1.25,1.5,2),('zh','en')):
+            a=App(ui_scale=scale,language=language)
             try:
-                self.assertEqual(a.kelvin.get(),LIGHTS[0]);self.assertFalse(hasattr(a,'camera'));self.assertFalse(hasattr(a,'stock'));self.assertFalse(hasattr(a,'confirm'))
+                self.assertEqual(a.kelvin.get(),a.t(LIGHTS[0]));self.assertFalse(hasattr(a,'camera'));self.assertFalse(hasattr(a,'stock'));self.assertFalse(hasattr(a,'confirm'))
                 a.added([shot]);self.assertEqual(str(a.primary['state']),'normal')
                 a.result=dict(comparisons=[patches],report=dict(passed=True,validation=[val]))
                 for w,h in ((760,560),(1120,800)):
                     a.geometry(f'{round(w*scale)}x{round(h*scale)}')
                     for stage in range(3):
-                        with self.subTest(scale=scale,width=w,stage=stage):
+                        with self.subTest(scale=scale,width=w,stage=stage,language=language):
                             a.show_stage(stage);self.settle(a)
                             self.assertTrue(a.primary.winfo_ismapped())
                             x=a.primary.winfo_rootx()-a.winfo_rootx();y=a.primary.winfo_rooty()-a.winfo_rooty()
@@ -54,5 +54,8 @@ class LayoutTests(unittest.TestCase):
                                         self.assertEqual(c.itemcget(right,'fill'),hex_colour(patches[i-1][kind][1]))
                                         before.append(l)
                                     self.assertLess(before[0][3],before[1][1])
+                                    label=c.find_withtag(f'patch-label-{i}')[0]
+                                    self.assertLessEqual(c.bbox(label)[3],before[0][1])
+                                    if language=='en':self.assertIsNone(re.search('[\u3400-\u9fff]',c.itemcget(label,'text')))
                 a.busy=True;a.sync();self.assertEqual(str(a.primary['state']),'disabled')
             finally:a.destroy()
