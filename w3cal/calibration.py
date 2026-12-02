@@ -1,4 +1,5 @@
 """Measured linear-RGB CCM + regularized smooth residual, with exact Q3 replay."""
+from .i18n import msg,translate
 import hashlib
 import numpy as np
 from .photos import linear,encoded,RGB_YC,YC_RGB,LUMA,sample,recompress
@@ -61,21 +62,21 @@ def wb_table(gain):
 def means(rows):return np.array([r['linear'] for r in rows])
 
 def calibrate(shots,kelvin=None,progress=lambda s:None):
-    if kelvin is not None and not 2000<=kelvin<=12000:raise ValueError('光源色温范围为 2000–12000 K。')
-    if not shots:raise ValueError('请导入同一台相机的色卡 MPO。')
+    if kelvin is not None and not 2000<=kelvin<=12000:raise ValueError(msg('光源色温范围为 2000–12000 K。'))
+    if not shots:raise ValueError(msg('请导入同一台相机的色卡 MPO。'))
     observations=[];warnings=[];seen=set()
     for shot in shots:
-        if shot['sha256'] in seen:raise ValueError('重复样片不增加校准依据，请移除重复文件。')
+        if shot['sha256'] in seen:raise ValueError(msg('重复样片不增加校准依据，请移除重复文件。'))
         seen.add(shot['sha256'])
         obs=[sample(im,c) for im,c in zip(shot['images'],shot['corners'])]
         valid=np.array([all(r[i]['clipped']<.01 and min(r[i]['median'])>=20 and r[i]['spread']<18 for r in obs) for i in range(24)])
-        if valid[:18].sum()<12 or valid[18:23].sum()<3:raise ValueError(shot['name']+'：有效颜色或灰阶不足，请检查四点位置、过曝和曝光。')
+        if valid[:18].sum()<12 or valid[18:23].sum()<3:raise ValueError(msg('{0}：有效颜色或灰阶不足，请检查四点位置、过曝和曝光。', shot['name']))
         # Geometry/order checks independent of camera colour matching.
         for eye in obs:
             lum=means(eye)@LUMA
-            if np.sum(np.diff(lum[18:])<0)<4:raise ValueError(shot['name']+'：灰阶顺序不正确，四点必须依次为 1、6、19、24。')
+            if np.sum(np.diff(lum[18:])<0)<4:raise ValueError(msg('{0}：灰阶顺序不正确，四点必须依次为 1、6、19、24。', shot['name']))
         observations.append((obs,valid))
-        if (~valid).any():warnings.append(shot['name']+' 排除低信噪/剪切色块：'+','.join(str(i+1) for i in np.where(~valid)[0]))
+        if (~valid).any():warnings.append(msg('{0} 排除低信噪/剪切色块：{1}', shot['name'], ','.join((str(i + 1) for i in np.where(~valid)[0]))))
     gain=np.ones(3)
     if kelvin is not None:
         neutral=[]
@@ -83,7 +84,7 @@ def calibrate(shots,kelvin=None,progress=lambda s:None):
             v=means(obs[0])[18:23][valid[18:23]]
             neutral.extend((v/(v@LUMA)[:,None]).tolist())
         gain=1/np.median(neutral,axis=0)
-        if np.any((gain<.72)|(gain>1.4)):raise ValueError('中性块所需白平衡修正过大；请确认色卡和光源。')
+        if np.any((gain<.72)|(gain>1.4)):raise ValueError(msg('中性块所需白平衡修正过大；请确认色卡和光源。'))
     lt=wb_table(gain) if kelvin is not None else None
     # Left target is the *quantized firmware result*, not an ideal gain curve.
     targets=[];left_predictions=[];wb_checks=[]
@@ -100,7 +101,7 @@ def calibrate(shots,kelvin=None,progress=lambda s:None):
     r=np.concatenate([means(obs[1])[v] for obs,v in observations]);l=np.concatenate([t[v] for t,(_,v) in zip(targets,observations)])
     groups=np.concatenate([np.arange(24)[v] for _,v in observations])
     before=metric(r,l);search=[]
-    progress('选择矩阵与平滑残差参数（逐色块留出验证）')
+    progress(msg('选择矩阵与平滑残差参数（逐色块留出验证）'))
     for sigma in (28.,45.,70.):
         for ridge in (.01,.1,.3):
             predicted=np.empty_like(r)
@@ -115,9 +116,9 @@ def calibrate(shots,kelvin=None,progress=lambda s:None):
             score=norm(m)+.5*norm(train)
             search.append(dict(sigma=sigma,ridge=ridge,score=score,held_out=m,training=train))
     best=min(search,key=lambda x:x['score']);model=fit(r,l,best['sigma'],best['ridge']);rt=table_for(model)
-    checks=[];previews=[];blocked=[v['file']+' 的共同白平衡未改善中性灰' for v in wb_checks if not v['passed']]
+    checks=[];previews=[];blocked=[msg('{0} 的共同白平衡未改善中性灰', v['file']) for v in wb_checks if not v['passed']]
     for si,shot in enumerate(shots):
-        progress('精确整数插值与等质量 JPEG 验证：'+shot['name'])
+        progress(msg('精确整数插值与等质量 JPEG 验证：{0}', shot['name']))
         prior=recompress(shot['packed'][1],shot['jpeg'][1]);after=recompress(apply(shot['packed'][1],rt),shot['jpeg'][1]);target=left_predictions[si]
         valid=observations[si][1]
         for radius,ring in ((.18,False),(.24,False),(.32,True)):
@@ -127,19 +128,19 @@ def calibrate(shots,kelvin=None,progress=lambda s:None):
             passed=(m1['chroma_rmse']<=m0['chroma_rmse']+.0005 and m1['brightness_ev_rmse']<=m0['brightness_ev_rmse']+.006
                 and dc.max()<=.006 and de.max()<=.07)
             checks.append(dict(file=shot['name'],radius=radius,unused_ring=ring,valid_patches=(np.where(valid)[0]+1).tolist(),before=m0,after=m1,passed=bool(passed)))
-            if not passed:blocked.append(shot['name']+' 的色块保护/亮度验证未通过')
+            if not passed:blocked.append(msg('{0} 的色块保护/亮度验证未通过', shot['name']))
         previews.append([shot['images'][0],target,prior,after])
     if best['held_out']['chroma_rmse']>before['chroma_rmse']+.003 or best['held_out']['brightness_ev_rmse']>before['brightness_ev_rmse']+.03:
-        blocked.append('留出颜色验证未通过：不能确认校正能推广到未参与拟合的颜色')
+        blocked.append(msg('留出颜色验证未通过：不能确认校正能推广到未参与拟合的颜色'))
     for table in (rt,lt):
         if table is None:continue
         ramp=np.tile(np.c_[np.arange(256),np.arange(256),np.full(256,128),np.full(256,128)].astype('uint8'),(16,1,1))
         # Check identical phase at every luminance using replicated blocks.
         neutral=np.concatenate([np.tile(ramp[:,:1]*0+np.array([y,y,128,128],dtype='uint8'),(1,16,1)) for y in range(256)],axis=1)
         vals=apply(neutral,table)[:,::16,0]
-        if np.min(np.diff(vals.astype(int),axis=1))<0:blocked.append('量化后灰阶不单调')
-    if len(shots)==1:warnings.append('只有一个场景；留出色块和外环验证不等于跨光源实拍验证。')
-    if kelvin is not None:warnings.append('光源 '+str(kelvin)+' K：由灰阶估算共同白平衡。此固件为固定校正，不会按未来光源自动切换。')
+        if np.min(np.diff(vals.astype(int),axis=1))<0:blocked.append(msg('量化后灰阶不单调'))
+    if len(shots)==1:warnings.append(msg('只有一个场景；留出色块和外环验证不等于跨光源实拍验证。'))
+    if kelvin is not None:warnings.append(msg('光源 {0} K：由灰阶估算共同白平衡。此固件为固定校正，不会按未来光源自动切换。', str(kelvin)))
     report=dict(schema=1,mode='align_only' if kelvin is None else 'align_and_neutral_wb',kelvin=kelvin,
         gain=gain.tolist(),model=model,search=search,validation=checks,white_balance_validation=wb_checks,warnings=warnings,
         blocked=sorted(set(blocked)),passed=not blocked,source_status='official_unmodified_assumed',

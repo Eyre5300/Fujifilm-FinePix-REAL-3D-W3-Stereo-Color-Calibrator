@@ -1,4 +1,5 @@
 """Verification runs on the exact built bytes before an update is exported."""
+from .i18n import msg,translate
 import hashlib,itertools,struct
 import numpy as np
 from . import firmware as fw
@@ -26,13 +27,13 @@ def load(data,parts):
     return m
 
 def verify(data,parts,right,left=None,full=None,progress=lambda s:None):
-    progress('执行固件原生加载器、语言切换和 JPEG 交接验证')
+    progress(msg('执行固件原生加载器、语言切换和 JPEG 交接验证'))
     sections=parse_sections(data)
     assert all(s['checksum_valid'] for s in sections)
     checksum=NativeChecksum().original(sections,data)
-    progress('固件原生校验和通过；执行加载器')
+    progress(msg('固件原生校验和通过；执行加载器'))
     loader=load(data,parts);worker=Worker(loader)
-    progress('加载器通过；执行两眼插值和保护检查')
+    progress(msg('加载器通过；执行两眼插值和保护检查'))
     rng=np.random.default_rng(2240)
     fixtures=[rng.integers(0,256,(17,23,4),dtype='uint8')]
     for size in (16,8):
@@ -57,7 +58,7 @@ def verify(data,parts,right,left=None,full=None,progress=lambda s:None):
     b=worker.run(p,eye=1,again=True)
     assert np.array_equal(b,apply(p,right))
     if full is not None:
-        progress('逐字节验证完整照片的 ARM 输出')
+        progress(msg('逐字节验证完整照片的 ARM 输出'))
         for eye,table in ((1,right),(0,left)):
             p=full[eye];want=p if table is None else apply(p,table)
             assert np.array_equal(worker.run(p,eye=eye),want),'full frame'
