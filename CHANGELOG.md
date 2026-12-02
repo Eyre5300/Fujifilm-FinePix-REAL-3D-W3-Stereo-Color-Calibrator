@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.3
+
+- Add Chinese and English interfaces with a persistent language selector and a Windows display-language default.
+- Translate menus, help, chart names, validation messages, preview captions and exported instructions.
+- Preserve photos, chart geometry, selected settings and completed analysis when switching languages.
+- Store language-independent light-source settings in project format v3; continue reading v1/v2 projects.
+- Keep color calibration and firmware generation unchanged; no RAW or additional camera features.
+
+Validation covers both languages at 100, 125, 150 and 200 percent DPI, state preservation and a real MPO workflow. Standalone exports in both modes are checked against version 0.1.2 firmware byte for byte. Offline checks are not hardware acceptance.
+
 ## Documentation update
 
 - Use the full project name: Fujifilm FinePix REAL 3D W3 Stereo Color Calibrator.

@@ -4,7 +4,7 @@ Match the right-eye camera to the left-eye camera on a **Fujifilm FinePix REAL 3
 
 [Download for Windows](https://github.com/Eyre5300/Fujifilm-FinePix-REAL-3D-W3-Stereo-Color-Calibrator/releases/latest) | [Changelog](CHANGELOG.md) | [MIT source license](LICENSE.txt) | [Third-party notices](THIRD_PARTY.md)
 
-This is an independent community tool, not an official Fujifilm product. Version **0.1.2** has passed offline checks; these do not establish correct behavior on every camera or under every light source. The desktop interface in this version is Chinese; this documentation describes its workflow in English.
+This is an independent community tool, not an official Fujifilm product. Version **0.1.3** provides **Chinese and English interfaces in one application**. Offline checks do not establish correct behavior on every camera or under every light source.
 
 ## Quick start
 
@@ -18,6 +18,14 @@ This is an independent community tool, not an official Fujifilm product. Version
 The official 1.21 base is included and checked automatically. Generation is blocked if sample validation fails. The program does not copy files to a memory card or flash the camera.
 
 The window supports Per-Monitor V2 DPI awareness. Its primary button stays at the bottom, the color grid can scroll, and preview colors use measured values without additional display enhancement.
+
+### Interface language
+
+Use the **中文 / English** selector at the top right. On first launch, the application uses Chinese for a Chinese Windows display language and English otherwise. It remembers your choice for future launches in `%LOCALAPPDATA%\FujifilmW3StereoCalibrator\settings.json`.
+
+Switching languages preserves imported photos, chart coordinates, selected light source, firmware version, analysis results and output folder. Menus, help, validation messages, chart names and exported preview captions follow the selected language. Exported instructions are named `README.txt` in English and `使用说明.txt` in Chinese. Windows file-dialog buttons follow the operating system's language.
+
+You can override the startup language with `W3StereoCalibrator.exe --language en` or `--language zh`. This command-line override does not replace your saved preference. Language selection changes presentation only, not calibration parameters or generated firmware bytes.
 
 ## Sample requirements
 
@@ -94,7 +102,7 @@ To include the native firmware integration check, first set:
 $env:W3_OFFICIAL_FIRMWARE = 'w3cal/assets/FPUPDATE.DAT'
 ```
 
-Tests cover split-color eye order, 100/125/150/200 percent DPI layouts, interpolation, multiple light sources and base-file integrity. The CLI's `--firmware` argument is optional; omitting it uses the bundled base. Project format v2 removes camera-name and source-confirmation fields while remaining compatible with v1 projects.
+Tests cover split-color eye order, both languages at 100/125/150/200 percent DPI, language switching and preferences, interpolation, multiple light sources and base-file integrity. The CLI's `--firmware` argument is optional; omitting it uses the bundled base. Use `--language en` or `--language zh` to choose exported captions and instructions. Project format v3 stores temperature as a number or null, independent of interface language; v1 and v2 projects remain readable.
 
 There are no online services, telemetry or automatic updates. Private calibration photographs are not included.
 
