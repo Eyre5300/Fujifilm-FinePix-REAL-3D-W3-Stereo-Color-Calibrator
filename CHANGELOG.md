@@ -1,14 +1,20 @@
-# 更新记录
+# Changelog
+
+## Documentation update
+
+- Use the full project name: Fujifilm FinePix REAL 3D W3 Stereo Color Calibrator.
+- Publish repository descriptions, documentation and release notes in English.
+- Update repository links and camera-model search terms.
+- No changes to calibration, firmware generation or the desktop interface.
 
 ## 0.1.2
 
-- 默认使用官方固件拍摄的样片，取消机身名称和来源勾选。
-- 添加照片、分析预览、生成固件三步流程；主操作按钮固定在底部。
-- 24 个色块左右拼接，上下比较校正前后；支持高清 PNG 导出。
-- Windows Per-Monitor V2 DPI 支持，检查 100%、125%、150%、200% 缩放布局。
-- 内置并核验官方 W3 1.21 底包，无需用户另外下载。
-- 默认保持左眼，只对齐右眼；选填光源时，可测量共同白平衡。
-- 仅普通 3D 单拍的颜色校正，无 RAW 导出、菜单或诊断功能。
+- Assume photographs were taken with official firmware; remove camera-name and source-confirmation fields.
+- Simplify the workflow to adding photographs, reviewing the analysis and generating firmware, with a fixed bottom action button.
+- Add 24-patch split-color comparisons, before/after rows and high-resolution PNG export.
+- Support Windows Per-Monitor V2 DPI awareness; check layouts at 100, 125, 150 and 200 percent scaling.
+- Include and verify the official Fujifilm FinePix REAL 3D W3 firmware 1.21 base.
+- Preserve the left eye by default and match the right eye to it; optionally estimate a shared neutral white balance.
+- Limit firmware changes to normal 3D single-shot color correction, without RAW export, extra menus or diagnostic features.
 
-本地通过 13 项自动测试、真实 MPO 导入分析、独立便携程序的两种模式生成验证。
-相同输入生成的固件与 0.1.1 逐字节一致。此结果不代替真实相机和所有光源下的验证。
+Validation included 13 local automated tests, a real MPO import-and-analysis workflow, and both generation modes in the standalone portable application. Identical inputs produced firmware byte-for-byte identical to version 0.1.1. These checks do not establish correct behavior on every camera or under every light source.
